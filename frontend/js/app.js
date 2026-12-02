@@ -20,12 +20,11 @@ const avatars = ['one', 'two', 'three', 'four', 'five', 'six'];
 
 /* ---------- HOME ---------- */
 async function home() {
-  const [b, i] = await Promise.all([get('/api/books'), get('/api/issues')]);
-  const open = i.filter((x) => !x.returned);
-  setText('s-total', b.reduce((s, x) => s + x.copies, 0));
-  setText('s-avail', b.reduce((s, x) => s + x.available, 0));
-  setText('s-issued', open.length);
-  setText('s-over', pad(open.filter((x) => state(x) === 'overdue').length));
+  const [b, stats] = await Promise.all([get('/api/books'), get('/api/stats')]);
+  setText('s-total', stats.totalBooks);
+  setText('s-avail', stats.availableBooks);
+  setText('s-issued', stats.openIssues);
+  setText('s-over', pad(stats.overdueIssues));
   $('#recent-books').innerHTML = b.slice(-4).reverse().map((k, n) => `
     <div class="recent-book">
       <div class="large-book-cover cover-${homeCovers[n % 4]}">${esc(ini(k.title))}</div>
@@ -79,11 +78,12 @@ async function members() {
   $('.member-search').insertAdjacentHTML('afterend', `
     <form class="admin-form" id="member-form">
       <input name="name" placeholder="Full name" required><input name="department" placeholder="Department">
+      <input name="password" type="password" minlength="8" placeholder="Initial password (8+ chars)" required>
       <button>Add Member</button></form>`);
   $('#member-form').onsubmit = act(async (e) => {
     e.preventDefault();
-    await send('POST', '/api/members', Object.fromEntries(new FormData(e.target)));
-    e.target.reset(); draw();
+    const result = await send('POST', '/api/members', Object.fromEntries(new FormData(e.target)));
+    e.target.reset(); draw(); toast(`Member account created. Share ID ${result.id} and the password securely.`);
   });
   let m = [], iss = [];
   const draw = async () => {
@@ -140,4 +140,12 @@ async function issued() {
 }
 
 const page = location.pathname.split('/').pop() || 'index.html';
-({ 'index.html': home, 'books.html': books, 'members.html': members, 'issued.html': issued }[page] || (() => {}))();
+const pages = { 'index.html': home, 'books.html': books, 'members.html': members, 'issued.html': issued };
+if (['books.html', 'members.html', 'issued.html'].includes(page)) {
+  get('/api/auth/me').then((u) => {
+    if (u.role === 'admin') pages[page]();
+    else location.href = u.role === 'member' ? 'dashboard.html' : 'login.html';
+  }).catch(() => { location.href = 'login.html'; });
+} else {
+  (pages[page] || (() => {}))();
+}

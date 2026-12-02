@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Member Dashboard | LibraNest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/extra.css"><link rel="stylesheet" href="css/refresh.css">
+</head>
+<body class="portal-body">
+  <header class="portal-nav"><a class="portal-brand" href="dashboard.html"><span>L</span><span>LibraNest<small>MEMBER SPACE</small></span></a>
+    <nav><a href="#overview">Overview</a><a href="#profile">My profile</a><a href="#catalog">Available books</a><a href="#requests">My requests</a></nav>
+    <button id="logout" class="quiet-button">Sign out</button>
+  </header>
+  <main class="member-dashboard">
+    <section class="welcome-panel" id="overview"><div><p class="small-title">YOUR LIBRARY SPACE</p><h1>Welcome, <span id="member-name">reader</span></h1><p>Find a book, request it from your library, and follow its progress here.</p></div>
+      <div class="member-id-pill"><span>MEMBER ID</span><strong id="member-id">—</strong></div></section>
+    <section class="member-stats">
+      <article><span class="stat-mark">01</span><div><strong id="active-count">0</strong><small>Currently borrowed</small></div></article>
+      <article><span class="stat-mark">02</span><div><strong id="pending-count">0</strong><small>Requests in review</small></div></article>
+      <article><span class="stat-mark">03</span><div><strong id="available-count">0</strong><small>Books available</small></div></article>
+    </section>
+    <section class="profile-strip" id="profile"><div class="profile-strip-heading"><p class="small-title">YOUR MEMBER PROFILE</p><h2>Your details</h2></div>
+      <div class="profile-facts"><div><span>Member ID</span><strong id="profile-id">—</strong></div><div><span>Department</span><strong id="profile-department">—</strong></div><div><span>Account status</span><strong id="profile-status">—</strong></div><div><span>Member since</span><strong id="profile-joined">—</strong></div></div>
+      <form id="change-password-form" class="change-password-form"><h3>Change password</h3><label>Current password<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>New password<input name="newPassword" type="password" minlength="8" autocomplete="new-password" required></label><button class="quiet-button" type="submit">Update password</button></form>
+    </section>
+    <section class="portal-section" id="catalog"><div class="portal-heading"><div><p class="small-title">THE COLLECTION</p><h2>Find your next read</h2><p>Availability updates from the library collection.</p></div>
+      <label class="catalog-search"><span>⌕</span><input id="book-search" type="search" placeholder="Search title, author, category"></label></div>
+      <div id="catalog-list" class="catalog-grid"></div>
+    </section>
+    <section class="portal-section requests-section" id="requests"><div class="portal-heading"><div><p class="small-title">YOUR ACTIVITY</p><h2>Requests & borrowed books</h2></div></div>
+      <div class="activity-columns"><div class="activity-panel"><h3>Book requests</h3><div id="request-list" class="activity-list"></div></div>
+        <div class="activity-panel"><h3>Borrowed books</h3><div id="issue-list" class="activity-list"></div></div></div>
+    </section>
+    <div id="portal-toast" class="portal-toast" role="status"></div>
+  </main>
+  <footer class="portal-footer"><span>LibraNest</span><span>Keep turning the page.</span></footer>
+  <script src="js/config.js"></script><script src="js/db.js"></script><script src="js/member.js"></script>
+</body>
+</html>

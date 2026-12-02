@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in | LibraNest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/extra.css"><link rel="stylesheet" href="css/refresh.css">
+</head>
+<body class="portal-body">
+  <main class="login-layout">
+    <section class="login-story">
+      <a class="portal-brand" href="index.html"><span>L</span><span>LibraNest<small>YOUR LIBRARY, IN ONE PLACE</small></span></a>
+      <p class="small-title">A QUIETER WAY TO KEEP READING</p>
+      <h1>Your next good read is waiting.</h1>
+      <p>Sign in with your library ID to explore available books, send a request, and keep track of your borrowed books.</p>
+      <div class="story-note"><span>✦</span><div><strong>One account, your library journey</strong><small>Books · Requests · Due dates</small></div></div>
+    </section>
+    <section class="login-card">
+      <p class="small-title">MEMBER & ADMIN ACCESS</p><h2>Welcome back</h2><p class="login-hint">Use your library ID and password to continue.</p>
+      <form id="login-form" class="portal-form">
+        <label for="login-id">Library ID</label><input id="login-id" name="id" autocomplete="username" placeholder="For example, LM1001" required>
+        <label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        <p id="login-error" class="form-error" role="alert"></p><button class="portal-button" type="submit">Sign in <span>→</span></button>
+      </form>
+      <p class="login-foot">Need an account or password reset? Please contact your library administrator.</p>
+      <a class="back-link" href="index.html">← Back to library home</a>
+    </section>
+  </main>
+  <script src="js/config.js"></script><script src="js/db.js"></script><script src="js/login.js"></script>
+</body>
+</html>

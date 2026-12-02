@@ -1,6 +1,7 @@
 CREATE DATABASE IF NOT EXISTS library_management;
 USE library_management;
 
+DROP TABLE IF EXISTS book_requests;
 DROP TABLE IF EXISTS issues;
 DROP TABLE IF EXISTS members;
 DROP TABLE IF EXISTS books;
@@ -23,6 +24,7 @@ CREATE TABLE members (
 	name VARCHAR(100) NOT NULL,
 	department VARCHAR(50) DEFAULT 'General',
 	status VARCHAR(20) DEFAULT 'Active',
+	password_hash VARCHAR(255),
 	created_at DATE DEFAULT (CURRENT_DATE),
 	CONSTRAINT chk_member_status CHECK (status IN ('Active', 'Inactive'))
 );
@@ -38,6 +40,19 @@ CREATE TABLE issues (
 	CONSTRAINT fk_issue_book FOREIGN KEY (book_id) REFERENCES books(id),
 	CONSTRAINT fk_issue_member FOREIGN KEY (member_id) REFERENCES members(id),
 	CONSTRAINT chk_issue_returned CHECK (returned IN (0,1))
+);
+
+CREATE TABLE book_requests (
+	id INT AUTO_INCREMENT PRIMARY KEY,
+	book_id VARCHAR(10) NOT NULL,
+	member_id VARCHAR(10) NOT NULL,
+	status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+	created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	issue_id INT NULL,
+	CONSTRAINT fk_request_book FOREIGN KEY (book_id) REFERENCES books(id),
+	CONSTRAINT fk_request_member FOREIGN KEY (member_id) REFERENCES members(id),
+	CONSTRAINT fk_request_issue FOREIGN KEY (issue_id) REFERENCES issues(id),
+	CONSTRAINT chk_request_status CHECK (status IN ('Pending', 'Accepted', 'Rejected'))
 );
 
 INSERT INTO books

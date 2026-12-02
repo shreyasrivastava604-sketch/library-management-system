@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Desk | LibraNest</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/extra.css"><link rel="stylesheet" href="css/refresh.css">
+</head>
+<body class="portal-body">
+  <header class="portal-nav"><a class="portal-brand" href="admin.html"><span>L</span><span>LibraNest<small>ADMIN DESK</small></span></a>
+    <nav><a class="current" href="admin.html">Requests</a><a href="books.html">Books</a><a href="members.html">Members</a><a href="issued.html">Issues</a></nav>
+    <button id="logout" class="quiet-button">Sign out</button>
+  </header>
+  <main class="admin-dashboard">
+    <section class="welcome-panel admin-welcome"><div><p class="small-title">LIBRARY OPERATIONS</p><h1>Good day, <span>Administrator</span></h1><p>Review member requests and keep the collection moving.</p></div><div class="member-id-pill"><span>WAITING FOR REVIEW</span><strong id="pending-count">0</strong></div></section>
+    <section class="portal-section"><div class="portal-heading"><div><p class="small-title">MEMBER REQUESTS</p><h2>Requests to review</h2><p>Accepting a request will issue the book and set a 14-day due date.</p></div>
+      <button id="refresh-requests" class="quiet-button">Refresh list</button></div>
+      <div class="request-table-wrap"><table class="request-table"><thead><tr><th>Book</th><th>Requested by</th><th>Requested</th><th>Availability</th><th>Status</th><th>Action</th></tr></thead><tbody id="admin-request-list"></tbody></table></div>
+    </section>
+    <section class="portal-section password-section"><div class="portal-heading"><div><p class="small-title">ACCOUNT SUPPORT</p><h2>Set or reset a member password</h2><p>Existing member accounts need an initial password before they can sign in.</p></div></div>
+      <form id="password-form" class="reset-form"><label>Member ID<input name="id" placeholder="LM1001" required></label><label>New password<input name="password" type="password" minlength="8" placeholder="At least 8 characters" required></label><button class="portal-button" type="submit">Save password</button></form>
+    </section>
+    <div id="portal-toast" class="portal-toast" role="status"></div>
+  </main>
+  <footer class="portal-footer"><span>LibraNest</span><span>Admin desk</span></footer>
+  <script src="js/config.js"></script><script src="js/db.js"></script><script src="js/admin.js"></script>
+</body>
+</html>

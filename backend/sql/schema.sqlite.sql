@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS members (
 	name TEXT NOT NULL,
 	department TEXT DEFAULT 'General',
 	status TEXT DEFAULT 'Active',
+	password_hash TEXT,
 	created_at TEXT DEFAULT (date('now')),
 	CONSTRAINT chk_member_status CHECK (status IN ('Active', 'Inactive'))
 );
@@ -30,6 +31,18 @@ CREATE TABLE IF NOT EXISTS issues (
 	created_at TEXT DEFAULT (date('now')),
 	CONSTRAINT chk_issue_returned CHECK (returned IN (0, 1))
 );
+
+CREATE TABLE IF NOT EXISTS book_requests (
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	book_id TEXT NOT NULL REFERENCES books(id),
+	member_id TEXT NOT NULL REFERENCES members(id),
+	status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Accepted', 'Rejected')),
+	created_at TEXT NOT NULL DEFAULT (datetime('now')),
+	issue_id INTEGER REFERENCES issues(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_book_requests_member ON book_requests(member_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_book_requests_pending ON book_requests(status, created_at);
 
 INSERT OR IGNORE INTO books (id, title, author, category, description, copies, available) VALUES
 ('BK001', 'Clean Code', 'Robert C. Martin', 'Programming', 'A practical guide to writing clean and maintainable code.', 3, 3),

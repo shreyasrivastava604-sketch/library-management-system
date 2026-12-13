@@ -23,6 +23,8 @@ const init = () => (ready ||= (async () => {
   if (!cols.some((c) => c.name === 'password_hash')) {
     await db.execute({ sql: 'ALTER TABLE members ADD COLUMN password_hash TEXT' });
   }
+  if (!cols.some((c) => c.name === 'email')) await db.execute({ sql: 'ALTER TABLE members ADD COLUMN email TEXT' });
+  if (!cols.some((c) => c.name === 'phone')) await db.execute({ sql: 'ALTER TABLE members ADD COLUMN phone TEXT' });
 })().catch((err) => { ready = undefined; throw err; }));
 
 const toObjects = (rs) => rs.rows.map((row) => Object.fromEntries(rs.columns.map((c, i) => [c, row[i]])));
@@ -90,7 +92,7 @@ app.post('/api/auth/login', asyncRoute(async (req, res) => {
   if (adminName && adminPassword && id.trim() === adminName && password === adminPassword) {
     user = { id: adminName, name: 'Library Admin', role: 'admin' };
   } else {
-    const [member] = await query('SELECT id, name, department, status, password_hash FROM members WHERE id = ?', [id.trim().toUpperCase()]);
+    const [member] = await query('SELECT id, name, department, status, password_hash FROM members WHERE id = ? OR lower(email) = lower(?)', [id.trim().toUpperCase(), id.trim()]);
     if (!member || member.status !== 'Active' || !member.password_hash || !(await bcrypt.compare(password, member.password_hash))) {
       return res.status(401).json({ message: 'Incorrect ID or password' });
     }
@@ -226,7 +228,7 @@ app.get('/api/requests', requireAuth, adminOnly, asyncRoute(async (_req, res) =>
 }));
 
 app.get('/api/member/dashboard', requireAuth, memberOnly, asyncRoute(async (req, res) => {
-  const [member] = await query('SELECT id, name, department, status, created_at AS joinedAt FROM members WHERE id = ?', [req.user.id]);
+  const [member] = await query('SELECT id, name, email, phone, department, status, created_at AS joinedAt FROM members WHERE id = ?', [req.user.id]);
   if (!member || member.status !== 'Active') return res.status(401).json({ message: 'Member account is unavailable' });
   const issues = await query(
     `SELECT i.id, i.book_id AS bookId, b.title AS bookTitle, b.author AS bookAuthor,
@@ -236,6 +238,18 @@ app.get('/api/member/dashboard', requireAuth, memberOnly, asyncRoute(async (req,
   const requests = await query(`${requestRows} WHERE r.member_id = ? ORDER BY r.created_at DESC, r.id DESC`, [member.id]);
   const books = await query('SELECT id, title, author, category, description, copies, available FROM books ORDER BY title');
   res.json({ member, books, issues, requests });
+}));
+
+app.patch('/api/member/profile', requireAuth, memberOnly, asyncRoute(async (req, res) => {
+  const { name, email, phone } = req.body || {};
+  if (typeof name !== 'string' || !name.trim()) throw badRequest('Full name is required');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw badRequest('Enter a valid email address');
+  const result = await db.execute({
+    sql: 'UPDATE members SET name = ?, email = ?, phone = ? WHERE id = ?',
+    args: [name.trim(), (email || '').trim() || null, (phone || '').trim() || null, req.user.id]
+  });
+  if (result.rowsAffected === 0) throw badRequest('Member not found');
+  res.json({ message: 'Profile updated successfully' });
 }));
 
 app.post('/api/member/password', requireAuth, memberOnly, asyncRoute(async (req, res) => {

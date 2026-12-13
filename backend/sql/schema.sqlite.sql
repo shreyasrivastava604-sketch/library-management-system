@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS books (
 CREATE TABLE IF NOT EXISTS members (
 	id TEXT PRIMARY KEY,
 	name TEXT NOT NULL,
+	email TEXT,
+	phone TEXT,
 	department TEXT DEFAULT 'General',
 	status TEXT DEFAULT 'Active',
 	password_hash TEXT,

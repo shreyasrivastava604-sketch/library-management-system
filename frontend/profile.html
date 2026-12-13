@@ -6,6 +6,6 @@
 </head>
 <body class="portal-body"><main class="portal-empty">Opening your library account…</main>
   <script src="js/config.js"></script><script src="js/db.js"></script>
-  <script>get('/api/auth/me').then((user) => { location.replace(user.role === 'admin' ? 'admin.html' : 'dashboard.html'); }).catch(() => location.replace('login.html'));</script>
+  <script>get('/api/auth/me').then((user) => { location.replace(user.role === 'admin' ? 'admin.html' : 'member-profile.html'); }).catch(() => location.replace('login.html'));</script>
 </body>
 </html>

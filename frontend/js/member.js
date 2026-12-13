@@ -42,7 +42,7 @@ async function loadDashboard() {
 function renderCatalog() {
   const term = $m('#book-search').value.trim().toLowerCase();
   const pending = new Set(dashboardData.requests.filter((r) => r.status === 'Pending').map((r) => r.bookId));
-  const books = dashboardData.books.filter((book) => `${book.title} ${book.author} ${book.category}`.toLowerCase().includes(term));
+  const books = dashboardData.books.filter((book) => book.available > 0 && `${book.title} ${book.author} ${book.category}`.toLowerCase().includes(term));
   $m('#catalog-list').innerHTML = books.map((book, i) => {
     const hasPending = pending.has(book.id);
     const unavailable = book.available < 1;
@@ -84,4 +84,13 @@ $m('#change-password-form').addEventListener('submit', async (event) => {
     form.reset();
   } catch (error) { showToast(error.message, true); }
 });
-loadDashboard();
+async function startMember() {
+  if (!tokenM) return signOut();
+  try {
+    const user = await get('/api/auth/me');
+    if (user.role !== 'member') return signOut();
+    await loadDashboard();
+  } catch (_error) { signOut(); }
+}
+
+startMember();
